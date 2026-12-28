@@ -24,7 +24,7 @@ try {
     }));
     await p.route('**/*', (r) => {
       const url = new URL(r.request().url()),
-        a = url.pathname;
+        a = url.pathname.replace(/^\/__static(?=\/)/, "");
       if (r.request().isNavigationRequest() && r.request().frame() === p.mainFrame())
         return r.fulfill({
           contentType: 'text/html',

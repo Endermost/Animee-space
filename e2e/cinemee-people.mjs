@@ -33,7 +33,7 @@ try {
     const cast = Array.from({ length: 12 }, (_, i) => ({ ...person, id: i + 17 }));
     await p.route('**/*', async (r) => {
       const u = new URL(r.request().url()),
-        path = u.pathname;
+        path = u.pathname.replace(/^\/__static(?=\/)/, "");
       if (r.request().isNavigationRequest() && r.request().frame() === p.mainFrame())
         return r.fulfill({
           contentType: 'text/html',

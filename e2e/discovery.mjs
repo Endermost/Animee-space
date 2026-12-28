@@ -30,7 +30,7 @@ try {
     };
     let added = false;
     await p.route('**/*', (r) => {
-      const path = new URL(r.request().url()).pathname;
+      const path = new URL(r.request().url()).pathname.replace(/^\/__static(?=\/)/, "");
       if (r.request().isNavigationRequest())
         return r.fulfill({
           contentType: 'text/html',

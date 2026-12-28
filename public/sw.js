@@ -12,7 +12,7 @@ button{margin-top:16px;padding:11px 20px;border-radius:999px;border:0;background
 const CACHE = 'shell-v1';
 const SHELL = '/__offline-shell';
 // Same-origin files the app needs to start (scripts, styles, icons); not API answers or media.
-const isAsset = (url) => url.origin === self.location.origin && /^\/(js|css|icons)\/|^\/(manifest\.webmanifest|favicon\.svg)$/.test(url.pathname);
+const isAsset = (url) => url.origin === self.location.origin && /^\/(?:__static\/)?(js|css|fonts|icons)\/|^\/(manifest\.webmanifest|favicon\.svg)$/.test(url.pathname);
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));

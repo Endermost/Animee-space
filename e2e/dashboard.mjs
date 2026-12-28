@@ -224,7 +224,7 @@ try {
     });
     await p.addInitScript(() => sessionStorage.setItem('animee-space:admin-key', 'fixture'));
     await p.route('**/*', (r) => {
-      const path = new URL(r.request().url()).pathname;
+      const path = new URL(r.request().url()).pathname.replace(/^\/__static(?=\/)/, "");
       if (path === '/admin' || path === '/stats')
         return r.fulfill({
           contentType: 'text/html',
@@ -267,7 +267,7 @@ try {
       await p.goto('https://' + site + '.invalid/stats?year=now');
       await p.waitForSelector('.club-banner');
       const native = await p.evaluate(async () => {
-        const { Player } = await import('/js/player.js');
+        const { Player } = await import('/__static/js/player.js');
         const host = document.createElement('div');
         document.body.append(host);
         const player = new Player(host, {}),

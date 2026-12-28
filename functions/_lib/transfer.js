@@ -51,7 +51,7 @@ export function legacyRedirect(request,url) {
   // Keep installed clients and personal feeds working. Let visitors export local guest lists.
   if (/^\/api(?:\/|$)/.test(url.pathname) || url.pathname==='/sw.js') return null
   if (url.pathname==='/settings' && url.searchParams.get('backup')==='1') return null
-  if (/^\/(?:js|css|icons|fonts)\//.test(url.pathname)) return null
+  if (/^\/(?:js|css|icons|fonts)\//.test(url.pathname) || /^\/__static\/(?:js|css|fonts)\//.test(url.pathname)) return null
   const target = 'https://'+site+'.endermost.space'
   const path = url.pathname+url.search
   if (request.method==='GET' && request.headers.get('Sec-Fetch-Dest')==='document'

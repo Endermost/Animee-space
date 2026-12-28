@@ -1,6 +1,8 @@
 // Regenerates worker-assets.js from the files in public/. Run with `npm run build`.
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { join, relative, sep, dirname } from 'node:path';
+
+import { SECURITY } from '../functions/_lib/security-headers.js';
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const publicDir = join(root, 'public');
@@ -16,3 +18,33 @@ for (const file of walk(publicDir).sort()) {
 }
 writeFileSync(join(root, 'worker-assets.js'), 'export const ASSETS = ' + JSON.stringify(assets) + ';\n');
 console.log('worker-assets.js: ' + Object.keys(assets).length + ' files');
+
+// Publish only shared, public script, stylesheet and font files through native Workers
+// Static Assets. Dynamic API/HTML, host-specific assets and private site paths remain
+// inside the existing Worker. No Worker invocation is needed for a matching asset.
+const edgeDir = join(root, 'edge-assets');
+rmSync(edgeDir, { recursive: true, force: true });
+let count = 0;
+for (const type of ['js', 'css', 'fonts']) {
+  for (const file of walk(join(publicDir, type))) {
+    const rel = relative(publicDir, file);
+    // Fail closed if a site-specific override would differ from the public file.
+    for (const site of ['cinemee','mangee','my']) {
+      if (Object.hasOwn(assets, '/sites/' + site + '/' + rel.split(sep).join('/'))) {
+        throw new Error('Cannot offload host-specific asset ' + rel);
+      }
+    }
+    const dest = join(edgeDir, '__static', rel);
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(file, dest);
+    count += 1;
+  }
+}
+const headerBlock = (path, headers) => path + '\n' + Object.entries(headers).map(([name, value]) => '  ' + name + ': ' + value).join('\n') + '\n';
+writeFileSync(join(edgeDir, '_headers'), [
+  headerBlock('/__static/*', SECURITY),
+  headerBlock('/__static/js/*', { 'Cache-Control': 'no-cache' }),
+  headerBlock('/__static/css/*', { 'Cache-Control': 'no-cache' }),
+  headerBlock('/__static/fonts/*.woff2', { 'Cache-Control': 'public, max-age=31536000, immutable' }),
+].join('\n'));
+console.log('edge-assets: ' + count + ' request-free static files');

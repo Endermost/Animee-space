@@ -15,3 +15,6 @@ node_modules/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Generated native Workers Static Assets
+edge-assets/

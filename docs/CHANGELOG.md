@@ -1,3 +1,9 @@
+## December 28, 2026 - Static asset flood protection
+
+- Shared public scripts, styles and fonts use native asset-first routing. Dynamic pages, account flows, API routes and per-site branding stay in the Worker; no migration or API shape change.
+- Restrict robots.txt to approved Google, Bing, OpenAI and Anthropic crawlers; unlisted crawlers are asked to stay away.
+- Generate and verify edge-assets during build; existing asset URLs still work as a fallback for older clients.
+
 ## December 21, 2026 — Endermost products, branding and discovery
 
 - Add the product launcher, shared account links, publisher metadata, MySpace sitemap and public manga titles with numeric string IDs in the sitemap. Add the official product signature and shared company footer. No API or database changes.

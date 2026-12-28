@@ -10,14 +10,14 @@ const { chromium } = require(root + '/node_modules/playwright-core');
     for (const site of ['animee', 'cinemee', 'mangee']) {
       const p = await browser.newPage();
       await p.route('**/*', (r) => {
-        const path = new URL(r.request().url()).pathname;
+        const path = new URL(r.request().url()).pathname.replace(/^\/__static(?=\/)/, "");
         if (/^\/js\/[a-z]+\.js$/.test(path))
           return r.fulfill({ path: root + '/public' + path, contentType: 'text/javascript' });
         return r.fulfill({ contentType: 'text/html', body: '<html data-site="' + site + '"></html>' });
       });
       await p.goto('https://' + site + '.invalid/');
       const actual = await p.evaluate(async () => {
-        const s = await import('/js/store.js'),
+        const s = await import('/__static/js/store.js'),
           out = {},
           calls = [];
         let block,
@@ -75,7 +75,7 @@ const { chromium } = require(root + '/node_modules/playwright-core');
         out.failedLogoutReportedSignedOut = !s.currentUser();
         let rev = 0;
         window.fetch = async () => Response.json({ rev: ++rev });
-        const { api } = await import('/js/api.js');
+        const { api } = await import('/__static/js/api.js');
         out.cache = [
           (await api('/fixture')).rev,
           (await api('/fixture', { fresh: true })).rev,
@@ -103,7 +103,7 @@ const { chromium } = require(root + '/node_modules/playwright-core');
     let resume;
     const hold = new Promise((r) => (resume = r));
     await p.route('**/*', async (r) => {
-      const path = decodeURIComponent(new URL(r.request().url()).pathname);
+      const path = decodeURIComponent(new URL(r.request().url()).pathname).replace(/^\/__static(?=\/)/, "");
       if (path === '/watch/101')
         return r.fulfill({
           contentType: 'text/html',
@@ -144,7 +144,7 @@ const { chromium } = require(root + '/node_modules/playwright-core');
     await p.waitForTimeout(800);
     assert.deepEqual(
       await p.evaluate(async () => {
-        const s = await import('/js/store.js');
+        const s = await import('/__static/js/store.js');
         return [s.getProgress('101').ep, [...s.watchedSet('101')]];
       }),
       [1, [1]],
@@ -164,8 +164,8 @@ const { chromium } = require(root + '/node_modules/playwright-core');
     await p.waitForTimeout(700);
     assert.deepEqual(
       await p.evaluate(async () => {
-        const s = await import('/js/store.js'),
-          a = await import('/js/app.js');
+        const s = await import('/__static/js/store.js'),
+          a = await import('/__static/js/app.js');
         const before = s.getProgress('101').time;
         document.querySelector('.rd-tap-r').click();
         const display = document.querySelector('#rd-count').textContent;
@@ -176,7 +176,7 @@ const { chromium } = require(root + '/node_modules/playwright-core');
     );
     assert.equal(
       await p.evaluate(async () => {
-        const a = await import('/js/app.js');
+        const a = await import('/__static/js/app.js');
         history.pushState(null, '', '/manga/%');
         try {
           await a.route();
@@ -194,7 +194,7 @@ const { chromium } = require(root + '/node_modules/playwright-core');
       let resume;
       const hold = new Promise((r) => (resume = r));
       await p.route('**/*', async (r) => {
-        const path = decodeURIComponent(new URL(r.request().url()).pathname);
+        const path = decodeURIComponent(new URL(r.request().url()).pathname).replace(/^\/__static(?=\/)/, "");
         if (path === '/watch/101')
           return r.fulfill({
             contentType: 'text/html',

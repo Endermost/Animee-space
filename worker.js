@@ -3,6 +3,8 @@ import { maintain } from "./functions/_lib/dashboard.js";
 import { handleParty } from "./functions/_lib/party.js";
 import { onRequest } from "./functions/api/[[path]].js";
 import { ASSETS } from "./worker-assets.js";
+import { SECURITY } from "./functions/_lib/security-headers.js";
+import { approvedRobots } from "./functions/_lib/robots-policy.js";
 import * as seo from "./functions/_lib/seo.js";
 import { runPushCheck } from "./functions/_lib/push.js";
 import { handleMy } from "./functions/_lib/myspace.js";
@@ -12,13 +14,6 @@ const TYPES = {".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-
 // Images and fonts are stored in worker-assets.js as { b64 } (see scripts/build-assets.mjs).
 const decoded = new Map();
 function bodyOf(key, value) { if (typeof value === "string") return value; if (!decoded.has(key)) decoded.set(key, Uint8Array.from(atob(value.b64), c => c.charCodeAt(0))); return decoded.get(key); }
-
-// Inline style attributes are used by app.js templates, so style-src needs 'unsafe-inline'.
-// Scripts: only this site, Cloudflare analytics, and the one pinned hls.js version (player.js loads it
-// on demand and checks its hash). JSON-LD blocks are data, not scripts, so CSP doesn't apply to them.
-// frame-src stays open to https: because ANIMEE_EMBED_PROVIDERS can add embed hosts without a code change.
-const CSP = ["default-src 'self'","script-src 'self' https://static.cloudflareinsights.com https://cdn.jsdelivr.net/npm/hls.js@1.7.4/","style-src 'self' 'unsafe-inline'","img-src 'self' data: https:","connect-src 'self' https: https://cloudflareinsights.com http://localhost:8787 http://cinemee.localhost:8787 http://mangee.localhost:8787 wss: ws://localhost:8787 ws://cinemee.localhost:8787 ws://mangee.localhost:8787","media-src 'self' blob: https:","worker-src 'self' blob:","frame-src https://megaplay.buzz https://www.youtube-nocookie.com https:","object-src 'none'","base-uri 'self'","form-action 'self'","frame-ancestors 'none'"].join("; ");
-const SECURITY = {"X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","Content-Security-Policy":CSP,"X-Frame-Options":"DENY","Strict-Transport-Security":"max-age=31536000","Permissions-Policy":"camera=(), microphone=(), geolocation=(), payment=(), usb=()"};
 
 function cacheControl(key) {
   if (key === "/index.html" || key.endsWith(".js") || key.endsWith(".css")) return "no-cache";
@@ -127,11 +122,12 @@ export default {
       return out;
     }
     const respond = (res) => (request.method === "HEAD" ? new Response(null, res) : res);
-    if (url.pathname === "/robots.txt") return respond(new Response(seo.robots(site), { headers: { "Content-Type": TYPES[".txt"], "Cache-Control": "public, max-age=3600" } }));
+    if (url.pathname === "/robots.txt") return respond(new Response(approvedRobots(seo.robots(site)), { headers: { "Content-Type": TYPES[".txt"], "Cache-Control": "public, max-age=3600" } }));
     if (url.pathname === "/sitemap.xml") return respond(await sitemap(url, ctx, siteEnvironment));
     // Browsers and crawlers ask for /favicon.ico on their own; answer with the PNG mark.
     if (url.pathname === "/favicon.ico") return respond(file("/icons/icon-192.png", site));
-    const key = url.pathname === "/" ? "/index.html" : url.pathname;
+    const staticPrefix = /^\/__static(\/(?:js|css|fonts)\/[^?#]+)$/;
+    const key = staticPrefix.exec(url.pathname)?.[1] || (url.pathname === "/" ? "/index.html" : url.pathname);
     // The per-site folders are only reachable through their normal paths.
     if (key.startsWith("/sites/")) return new Response("Not found", { status: 404, headers: { "X-Robots-Tag": "noindex" } });
     if (key === "/sw.js" && site !== "animee") return respond(new Response(brandServiceWorker(ASSETS["/sw.js"], site), { headers: { "Content-Type": TYPES[".js"], "Cache-Control": "no-cache", ...SECURITY } }));

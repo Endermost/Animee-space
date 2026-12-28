@@ -1,5 +1,9 @@
 # Handoff: animee + cinemee + mangee (December 21, 2026)
 
+## December 28 - Static asset flood protection
+
+`npm run build` now generates `edge-assets/__static/` (shared public JS, CSS, fonts only) with security headers. Native assets-first delivery avoids Worker invocation for matching files. Keep HTML, APIs, service-worker branding and private `/sites/` paths in Worker. Older asset URLs remain supported, but new HTML uses `/__static/`. Run `node scripts/check-edge-assets.mjs` after building and test asset response headers and account/route isolation on a private preview before production. No D1 migration. Robots policy allows Google/Bing/OpenAI/Anthropic only while preserving site-specific private-path restrictions and sitemaps; WAF is separate enforcement.
+
 Use animee, cinemee, mangee and my under endermost.space for public links. Keep animee.space active during migration. Cookies on the new hosts remain host-only. Apply 0011_domain_transfers.sql to DB only. Legacy signed-in visits use a one-minute handoff. Keep /settings?backup=1 available for local exports. The Endermost Account Worker also uses the /move/ handlers via its service binding. Migrate that dependency before retiring the legacy issuer. Keep account and privacy links in the product launcher and footers. Product signatures use Branding/svg/credit-white.svg and horizontal-white.svg. Keep third-party catalogue credits intact. MySpace and the three catalogues serve separate sitemaps.
 
 MySpace for Windows uses public app-vX.Y.Z releases with MySpaceApp-win-Setup.exe and Velopack metadata. Keep these marked as prereleases to protect the Electron latest.yml feed. Source is maintained separately. After checking each release, refresh the installer fallback and edge cache key in functions/_lib/myspace.js and the static release link on my.endermost.space. No migration or API shape change.
