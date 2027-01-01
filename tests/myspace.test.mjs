@@ -22,8 +22,10 @@ test('a GitHub outage still gives Windows users a direct installer', async t => 
     return handleMy(req, new URL(req.url), {}, () => null);
   };
   const info = await (await ask('/latest.json')).json();
-  assert.equal(info.version, '2.1.1');
-  assert.equal(info.url, 'https://github.com/Endermost/Animee-space/releases/download/app-v2.1.1/MySpaceApp-win-Setup.exe');
+  assert.equal(info.version, '2.2.5');
+  assert.equal(info.url, 'https://github.com/Endermost/Animee-space/releases/download/app-v2.2.5/MySpaceApp-win-Setup.exe');
+  assert.equal(info.size, 160778294);
+  assert.equal(info.published, '2027-01-01T21:39:57Z');
   const download = await ask('/download');
   assert.equal(download.status, 302);
   assert.equal(download.headers.get('location'), info.url);
