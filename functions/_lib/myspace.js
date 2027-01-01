@@ -11,7 +11,7 @@ export const REPO = 'Endermost/Animee-space';
 export const INSTALLER = 'MySpaceApp-win-Setup.exe';
 const releaseUrl = version => `https://github.com/${REPO}/releases/download/app-v${version}/${INSTALLER}`;
 // Always keep a working, verified installer when GitHub's shared API quota runs out.
-const fallback = { version: '2.1.1', url: releaseUrl('2.1.1'), size: null, published: null };
+const fallback = { version: '2.2.5', url: releaseUrl('2.2.5'), size: 160778294, published: '2027-01-01T21:39:57Z' };
 
 /** Electron uses GitHub's latest release. Velopack has a separate app-v channel. */
 export function pickRelease(json) {
@@ -29,7 +29,7 @@ export function pickRelease(json) {
 
 export async function latestRelease(ctx) {
   const cache = globalThis.caches?.default;
-  const key = new Request('https://my.endermost.space/__latest?v=endermost-winui-2.1.1');
+  const key = new Request('https://my.endermost.space/__latest?v=endermost-winui-2.2.5');
   const hit = cache && await cache.match(key).catch(() => null);
   if (hit) return hit.json();
   let info = fallback;
